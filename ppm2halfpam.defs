@@ -1,0 +1,6 @@
+
+SRC_PAT = outxx-*.ppm
+DST_EXT = .hi.pam
+
+SRC2DST = ppm $< >/dev/null 999> $@
+
