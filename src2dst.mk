@@ -10,6 +10,10 @@
 # SRC_PAT or SRC_EXT may be omitted and will be inferred from the other
 
 
+# XXX: doesn't work for files with whitespace, globs, or shell metacharacters
+#      sorry, what can i say - this is make.
+
+
 # do annoying checks
 
 ifeq ($(SRC_EXT),)
