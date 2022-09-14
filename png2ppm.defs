@@ -1,6 +1,0 @@
-
-SRC_PAT = outxx-*.png
-DST_EXT = .ppm
-
-SRC2DST = pngtopnm $< | ppmtoppm > $@
-

@@ -1,6 +1,0 @@
-
-SRC_PAT = outxx-*.ppm
-DST_EXT = .ppm_
-
-SRC2DST = pnmdepth 255 $< > $@
-

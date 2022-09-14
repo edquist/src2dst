@@ -1,7 +1,0 @@
-
-SRC_PAT = outxx-*.hi.*png
-SRC_EXT = .png
-DST_EXT = .pam
-
-SRC2DST = pngtopam -alphapam $< > $@
-

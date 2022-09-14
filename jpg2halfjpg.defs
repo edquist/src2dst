@@ -1,6 +1,0 @@
-
-SRC_PAT = *.jpg
-DST_EXT = .halfjpg
-
-SRC2DST = jpgscale -scale .5 $< $@
-
