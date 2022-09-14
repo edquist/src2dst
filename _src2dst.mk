@@ -1,18 +1,72 @@
 #! /usr/bin/make -f
 
-THISMK = $(lastword $(MAKEFILE_LIST))
-CURDIR = $(dir $(THISMK))
-DEFS   = $(basename $(THISMK)).defs
-
-# .defs file should define:
+# should define:
 #
 #   SRC_PAT = outxx-*.ext1
 #   SRC_EXT = .ext1
 #   DST_EXT = .ext2
 #   SRC2DST = converter $< > $@
 #
-# SRC_EXT is optional and will be inferred from SRC_PAT if omitted
+# SRC_PAT or SRC_EXT may be omitted and will be inferred from the other
 
-include $(DEFS)
-include $(CURDIR)_conv.mk
+
+# do annoying checks
+
+ifeq ($(SRC_EXT),)
+ifeq ($(SRC_PAT),)
+  $(error Must set SRC_EXT=.ext1 or SRC_PAT='*.ext1' )
+endif
+endif
+
+ifeq ($(DST_EXT),)
+  $(error Must set DST_EXT=.ext2 )
+endif
+
+ifeq ($(SRC2DST),)
+  $(error Must define SRC2DST='converter $$< > $$@' )
+endif
+
+
+# infer SRC_PAT or SRC_EXT from each other if missing
+
+ifeq ($(SRC_EXT),)
+SRC_EXT := $(suffix $(SRC_PAT))
+else
+ifeq ($(SRC_PAT),)
+SRC_PAT := *$(SRC_EXT)
+endif
+endif
+
+
+# list src & dst files; define default 'all' target and pattern rule/recipe
+
+SRC := $(sort $(wildcard $(SRC_PAT)))
+DST := $(SRC:$(SRC_EXT)=$(DST_EXT))
+
+all: $(DST)
+
+%$(DST_EXT): %$(SRC_EXT)
+	$(SRC2DST)
+
+
+# be extra nice and let the user specify a source as if it were a goal
+
+REVERSI := $(filter %$(SRC_EXT),$(MAKECMDGOALS))
+
+ifneq ($(REVERSI),)
+
+MAKEFLAGS += --no-print-directory
+
+$(MAKECMDGOALS): ;
+
+$(MAKECMDGOALS): DWIM
+
+MAIN := $(firstword $(MAKEFILE_LIST))
+
+DWIM:
+	@$(MAKE) -f $(MAIN) $(MAKECMDGOALS:$(SRC_EXT)=$(DST_EXT))
+
+.PHONY: DWIM $(MAKECMDGOALS)
+
+endif
 
