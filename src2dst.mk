@@ -10,10 +10,6 @@
 # SRC_PAT or SRC_EXT may be omitted and will be inferred from the other
 
 
-# XXX: doesn't work for files with whitespace, globs, or shell metacharacters
-#      sorry, what can i say - this is make.
-
-
 # do annoying checks
 
 ifeq ($(SRC_EXT),)
@@ -44,13 +40,32 @@ endif
 
 # list src & dst files; define default 'all' target and pattern rule/recipe
 
-SRC := $(sort $(wildcard $(SRC_PAT)))
+SRC := $(shell cashquote $(SRC_PAT))
 DST := $(SRC:$(SRC_EXT)=$(DST_EXT))
 
 all: $(DST)
 
+SHELL = /bin/bash
+
+# XXX: cashquote is used for files with whitespace, globs, and shell
+#      metacharacters, but this breaks make's idea of what is up-to-date
+#      or not - such targets are phony and must get remade regardless.
+#      So, we lamely add bash timestamp comparison to the recipe.
+#
+# XXX: Unfortunately, failed targets (eg, with ^C) will not cause make
+#      to remove the unfinished output file.
+
+$$%$(DST_EXT): $$%$(SRC_EXT)
+	@if [[ $< -nt $@ ]]; then : echo "$${SRC2DST}"; $(SRC2DST); fi
+
 %$(DST_EXT): %$(SRC_EXT)
 	$(SRC2DST)
+
+CASHQUOTED = $(filter $$%,$(SRC))
+
+.PHONY: $(CASHQUOTED)
+
+$(CASHQUOTED): ;
 
 
 # be extra nice and let the user specify a source as if it were a goal

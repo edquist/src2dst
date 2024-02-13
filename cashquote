@@ -1,0 +1,14 @@
+#!/usr/bin/perl -lw
+use strict;
+
+# print args as bash quoted words that are suitable for make
+
+sub cashquote {
+  return $_ unless /[^\w.,+-]/;
+  s/([^\w.,+-])/sprintf("\\%03o", ord($1))/ge;
+  s/(.*\\...)/\$'$1'/;  # put final ' early so .ext still looks normal to make
+  $_;
+}
+
+print cashquote for @ARGV;
+
