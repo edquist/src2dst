@@ -53,10 +53,18 @@ SHELL = /bin/bash
 #      So, we lamely add bash timestamp comparison to the recipe.
 #
 # XXX: Unfortunately, failed targets (eg, with ^C) will not cause make
-#      to remove the unfinished output file.
+#      to remove the unfinished output file.  So we add logic for this.
 
 $$%$(DST_EXT): $$%$(SRC_EXT)
-	@if [[ $< -nt $@ ]]; then : echo "$${SRC2DST}"; $(SRC2DST); fi
+	@if [[ $< -nt $@ ]]; then                         \
+	  echo "$${SRC2DST}";                             \
+	  if ! ( $(SRC2DST) ); then                       \
+	    E=$$?;                                        \
+	    echo "Failed to make '"$@"'; removing." >&2;  \
+	    $(RM) $@;                                     \
+	    exit $$E;                                     \
+	  fi;                                             \
+	fi
 
 %$(DST_EXT): %$(SRC_EXT)
 	$(SRC2DST)
