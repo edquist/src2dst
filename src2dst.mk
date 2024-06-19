@@ -94,7 +94,7 @@ ifneq ($(REVERSI),)
 
 MAKEFLAGS += --no-print-directory
 
-$(MAKECMDGOALS): ;
+$(filter-out $(CASHQUOTED),$(MAKECMDGOALS)): ;
 
 $(MAKECMDGOALS): DWIM
 
