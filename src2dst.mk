@@ -98,10 +98,18 @@ $(MAKECMDGOALS): ;
 
 $(MAKECMDGOALS): DWIM
 
+CQGOALS := $(filter $$%,$(MAKECMDGOALS))
+
+ifneq ($(CQGOALS),)
+XGOALS := $(shell cashquote $(MAKECMDGOALS:%="%"))
+else
+XGOALS := $(MAKECMDGOALS)
+endif
+
 MAIN := $(firstword $(MAKEFILE_LIST))
 
 DWIM:
-	@$(MAKE) -f $(MAIN) $(MAKECMDGOALS:$(SRC_EXT)=$(DST_EXT))
+	@$(MAKE) -f $(MAIN) $(XGOALS:$(SRC_EXT)=$(DST_EXT))
 
 .PHONY: DWIM $(MAKECMDGOALS)
 
