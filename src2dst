@@ -1,0 +1,15 @@
+#!/bin/bash
+
+sdir=$(dirname "$(readlink -f "$0")")
+PATH=$sdir:$PATH
+
+defs=()
+
+while [[ $1 = *=* ]]; do
+  case $1 in
+    SRC_PAT=* | SRC_EXT=* | DST_EXT=* | SRC2DST=* ) defs+=("$1"); shift ;;
+    *) break;;
+  esac
+done
+
+src2dst.mk "${defs[@]}" $(cashquote "$@")
