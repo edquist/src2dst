@@ -54,6 +54,16 @@ SHELL = /bin/bash
 #
 # XXX: Unfortunately, failed targets (eg, with ^C) will not cause make
 #      to remove the unfinished output file.  So we add logic for this.
+#
+# XXX: Also unfortunately, files with whitespace can't really be specified
+#      as command line goals.  The easiest thing is just to make everything
+#      if you're going to mess around with awkward filenames.
+#
+#      You can, however, do something like:
+#
+#          make $(cashquote "awkward file name.dst")
+#
+#      But, this only works with the .dst files, not .src (no DWIM support).
 
 $$%$(DST_EXT): $$%$(SRC_EXT)
 	@if [[ $< -nt $@ ]]; then                         \
