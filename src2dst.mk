@@ -79,7 +79,7 @@ $$%$(DST_EXT): $$%$(SRC_EXT)
 %$(DST_EXT): %$(SRC_EXT)
 	$(SRC2DST)
 
-CASHQUOTED = $(filter $$%,$(SRC))
+CASHQUOTED := $(filter $$%,$(SRC))
 
 .PHONY: $(CASHQUOTED)
 
