@@ -16,10 +16,6 @@
 #   FILTER2 -> SRC2DST = $(FILTER2)   $<   $@
 
 
-# XXX: doesn't work for files with whitespace, globs, or shell metacharacters
-#      sorry, what can i say - this is make.
-
-
 # do annoying checks
 
 ifeq ($(SRC_EXT),)
@@ -69,13 +65,54 @@ endif
 
 # list src & dst files; define default 'all' target and pattern rule/recipe
 
-SRC := $(sort $(wildcard $(SRC_PAT)))
+SRC := $(shell cashquote $(SRC_PAT))
 DST := $(SRC:$(SRC_EXT)=$(DST_EXT))
 
 all: $(DST)
 
+SHELL = /bin/bash
+
+# XXX: cashquote is used for files with whitespace, globs, and shell
+#      metacharacters, but this breaks make's idea of what is up-to-date
+#      or not - such targets are phony and must get remade regardless.
+#      So, we lamely add bash timestamp comparison to the recipe.
+#
+# XXX: Unfortunately, failed targets (eg, with ^C) will not cause make
+#      to remove the unfinished output file.  So we add logic for this.
+#
+# XXX: Also unfortunately, files with whitespace can't be directly specified
+#      as command line goals.  You can either make everything (the default),
+#      or else cashquote the names on the cmdline, eg:
+#
+#          SRC_EXT=.src DST_EXT=.dst SRC2DST='...' \
+#          src2dst.mk $(cashquote "awkward file name"*.src)
+#
+#      (Works for .dst target names or .src sources via DWIM logic.)
+#
+#      But, the src2dst shell wrapper script takes care of cashquoting,
+#      handling arbitrary filenames with:
+#
+#          src2dst "awkward file name"*.src
+
+$$%$(DST_EXT): $$%$(SRC_EXT)
+	@if [[ $< -nt $@ ]]; then                         \
+	  echo "$${SRC2DST}";                             \
+	  if ! ( $(SRC2DST) ); then                       \
+	    E=$$?;                                        \
+	    echo "Failed to make '"$@"'; removing." >&2;  \
+	    $(RM) $@;                                     \
+	    exit $$E;                                     \
+	  fi;                                             \
+	fi
+
 %$(DST_EXT): %$(SRC_EXT)
 	$(SRC2DST)
+
+CASHQUOTED := $(filter $$%,$(SRC))
+
+.PHONY: $(CASHQUOTED)
+
+$(CASHQUOTED): ;
 
 
 # be extra nice and let the user specify a source as if it were a goal
@@ -86,14 +123,14 @@ ifneq ($(REVERSI),)
 
 MAKEFLAGS += --no-print-directory
 
-$(MAKECMDGOALS): ;
+$(filter-out $(CASHQUOTED),$(MAKECMDGOALS)): ;
 
 $(MAKECMDGOALS): DWIM
 
 MAIN := $(firstword $(MAKEFILE_LIST))
 
 DWIM:
-	@$(MAKE) -f $(MAIN) $(MAKECMDGOALS:$(SRC_EXT)=$(DST_EXT))
+	@$(MAKE) -f $(MAIN) $(MAKECMDGOALS:%$(SRC_EXT)="%$(DST_EXT)")
 
 .PHONY: DWIM $(MAKECMDGOALS)
 
