@@ -77,11 +77,11 @@ SHELL = /bin/bash
 #      or not - such targets are phony and must get remade regardless.
 #      So, we lamely add bash timestamp comparison to the recipe.
 #
-# XXX: Unfortunately, failed targets (eg, with ^C) will not cause make
-#      to remove the unfinished output file.  So we add logic for this.
+# XXX: Unfortunately, failed phony targets (eg, with ^C) will not cause make
+#      to remove the real unfinished output file.  So we add logic for this.
 #
 # XXX: Also unfortunately, files with whitespace can't be directly specified
-#      as command line goals.  You can either make everything (the default),
+#      as command line goals.  You can either make all targets (the default),
 #      or else cashquote the names on the cmdline, eg:
 #
 #          SRC_EXT=.src DST_EXT=.dst SRC2DST='...' \
