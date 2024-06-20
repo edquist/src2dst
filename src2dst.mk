@@ -8,6 +8,12 @@
 #   SRC2DST = converter $< > $@
 #
 # SRC_PAT or SRC_EXT may be omitted and will be inferred from the other
+#
+# SRC2DST may be omitted and inferred from one of FILTER{0,1,2}:
+#
+#   FILTER0 -> SRC2DST = $(FILTER0) < $< > $@
+#   FILTER1 -> SRC2DST = $(FILTER1)   $< > $@
+#   FILTER2 -> SRC2DST = $(FILTER2)   $<   $@
 
 
 # do annoying checks
@@ -23,7 +29,26 @@ ifeq ($(DST_EXT),)
 endif
 
 ifeq ($(SRC2DST),)
-  $(error Must define SRC2DST='converter $$< > $$@' )
+ifneq      ($(FILTER0),)
+SRC2DST =   $(FILTER0) < $< > $@
+else ifneq ($(FILTER1),)
+SRC2DST =   $(FILTER1) $< > $@
+else ifneq ($(FILTER2),)
+SRC2DST =   $(FILTER2) $< $@
+else
+define EMSG
+Must define SRC2DST='converter $$< > $$@'
+
+OR define one of FILTER{0,1,2}=converter (taking 0,1,2 args, respectively)
+
+    FILTER0=converter -> SRC2DST='converter < $$< > $$@'
+    FILTER1=converter -> SRC2DST='converter   $$< > $$@'
+    FILTER2=converter -> SRC2DST='converter   $$<   $$@'
+
+
+endef
+  $(error $(EMSG))
+endif
 endif
 
 
