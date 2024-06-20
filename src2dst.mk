@@ -55,15 +55,19 @@ SHELL = /bin/bash
 # XXX: Unfortunately, failed targets (eg, with ^C) will not cause make
 #      to remove the unfinished output file.  So we add logic for this.
 #
-# XXX: Also unfortunately, files with whitespace can't really be specified
-#      as command line goals.  The easiest thing is just to make everything
-#      if you're going to mess around with awkward filenames.
+# XXX: Also unfortunately, files with whitespace can't be directly specified
+#      as command line goals.  You can either make everything (the default),
+#      or else cashquote the names on the cmdline, eg:
 #
-#      You can, however, do something like:
+#          SRC_EXT=.src DST_EXT=.dst SRC2DST='...' \
+#          src2dst.mk $(cashquote "awkward file name"*.src)
 #
-#          make $(cashquote "awkward file name.dst")
+#      (Works for .dst target names or .src sources via DWIM logic.)
 #
-#      But, this only works with the .dst files, not .src (no DWIM support).
+#      But, the src2dst shell wrapper script takes care of cashquoting,
+#      handling arbitrary filenames with:
+#
+#          src2dst "awkward file name"*.src
 
 $$%$(DST_EXT): $$%$(SRC_EXT)
 	@if [[ $< -nt $@ ]]; then                         \
