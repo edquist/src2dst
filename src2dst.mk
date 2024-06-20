@@ -60,10 +60,8 @@ endif
 
 ifeq ($(SRC_EXT),)
 SRC_EXT := $(suffix $(SRC_PAT))
-else
-ifeq ($(SRC_PAT),)
+else ifeq ($(SRC_PAT),)
 SRC_PAT := *$(SRC_EXT)
-endif
 endif
 
 
