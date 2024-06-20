@@ -103,6 +103,9 @@ $$%$(DST_EXT): $$%$(SRC_EXT)
 	  fi;                                             \
 	fi
 
+# normal-looking (ie, non-cashquoted) filenames don't need special treament,
+# and make is presumably more efficient at tracking them
+
 %$(DST_EXT): %$(SRC_EXT)
 	$(SRC2DST)
 
