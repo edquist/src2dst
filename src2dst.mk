@@ -35,11 +35,11 @@ endif
 
 ifeq ($(SRC2DST),)
 ifneq      ($(FILTER0),)
-SRC2DST =   $(FILTER0) < $< > $@
+export SRC2DST =   $(FILTER0) < $< > $@
 else ifneq ($(FILTER1),)
-SRC2DST =   $(FILTER1) $< > $@
+export SRC2DST =   $(FILTER1) $< > $@
 else ifneq ($(FILTER2),)
-SRC2DST =   $(FILTER2) $< $@
+export SRC2DST =   $(FILTER2) $< $@
 else
 define EMSG
 $(UE)Must define SRC2DST='converter $$< > $$@'
