@@ -18,14 +18,19 @@
 
 # do annoying checks
 
+define UE
+Usage Error:
+*** 
+endef
+
 ifeq ($(SRC_EXT),)
 ifeq ($(SRC_PAT),)
-  $(error Must set SRC_EXT=.ext1 or SRC_PAT='*.ext1' )
+  $(error $(UE)Must set SRC_EXT=.ext1 or SRC_PAT='*.ext1' )
 endif
 endif
 
 ifeq ($(DST_EXT),)
-  $(error Must set DST_EXT=.ext2 )
+  $(error $(UE)Must set DST_EXT=.ext2 )
 endif
 
 ifeq ($(SRC2DST),)
@@ -37,7 +42,7 @@ else ifneq ($(FILTER2),)
 SRC2DST =   $(FILTER2) $< $@
 else
 define EMSG
-Must define SRC2DST='converter $$< > $$@'
+$(UE)Must define SRC2DST='converter $$< > $$@'
 
 OR define one of FILTER{0,1,2}=converter (taking 0,1,2 args, respectively)
 
