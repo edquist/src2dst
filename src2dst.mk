@@ -97,9 +97,16 @@ SHELL = /bin/bash
 #
 #          src2dst "awkward file name"*.src
 
+# print command unless -s/--quiet specified
+ifeq ($(findstring s,$(firstword X$(MAKEFLAGS))),)
+Echo = echo "$${SRC2DST}";
+else
+Echo =
+endif
+
 $$%$(DST_EXT): $$%$(SRC_EXT)
 	@if [[ $< -nt $@ ]]; then                         \
-	  echo "$${SRC2DST}";                             \
+	  $(Echo)                                         \
 	  if ! ( $(SRC2DST) ); then                       \
 	    E=$$?;                                        \
 	    echo "Failed to make '"$@"'; removing." >&2;  \
