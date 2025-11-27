@@ -104,6 +104,8 @@ else
 SetX =
 endif
 
+SHORT_DISP = echo $$$* "{$(SRC_EXT) -> $(DST_EXT)}";
+
 $$%$(DST_EXT): $$%$(SRC_EXT)
 	@if [[ $< -nt $@ ]]; then                         \
 	  if ! ( $(SetX) $(SRC2DST) ); then               \
