@@ -57,7 +57,7 @@ endif
 endif
 
 
-# infer SRC_PAT or SRC_EXT from each other if missing
+# infer SRC_PAT or SRC_EXT from the other if missing
 
 ifeq ($(SRC_EXT),)
 SRC_EXT := $(suffix $(SRC_PAT))
