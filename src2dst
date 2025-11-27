@@ -5,6 +5,49 @@ PATH=$sdir:$PATH
 
 defs=()
 
+usage () {
+  echo "usage: ${0##*/} [DEFS] [make options] [srcs or dests]"
+  echo
+  cat <<'EOT'
+The following DEFS must be defined on command line or as env vars:
+
+  SRC_PAT='outxx-*.ext1'
+  SRC_EXT='.ext1'
+  DST_EXT='.ext2'
+  SRC2DST='converter $< > $@'
+
+Where $< and $@ are the make(1) variables for src and dest files.
+
+(Do not quote these, as appropriate shell quoting will be provided
+to make(1) by this script via the cashquote script.)
+
+One of SRC_PAT or SRC_EXT may be omitted and inferred from the other.
+
+SRC2DST may be omitted and inferred from one of FILTER{0,1,2}:
+
+  FILTER0 -> SRC2DST='$(FILTER0) < $< > $@'
+  FILTER1 -> SRC2DST='$(FILTER1)   $< > $@'
+  FILTER2 -> SRC2DST='$(FILTER2)   $<   $@'
+
+The FILTER{0,1,2} vars are available as shorthand for the simple cases
+where the filter command takes 0, 1 or 2 arguments for input/output files.
+
+Example: Extract m4a audio from mp4 files, 4 at a time:
+
+  SRC2DST='ffmpeg -nostdin -loglevel warning -vn -sn -i $< -c:a copy $@' \
+  SRC_EXT=.mp4 DST_EXT=.m4a \
+  src2dst -j4
+
+EOT
+
+  exit
+}
+
+case $1 in
+  --help) usage ;;
+  "") [[ $DST_EXT ]] || usage ;;
+esac
+
 while [[ $1 = *=* ]]; do
   case ${1%%=*} in
     SRC_PAT | SRC_EXT | DST_EXT | SRC2DST | FILTER[012] ) defs+=("$1"); shift;;
