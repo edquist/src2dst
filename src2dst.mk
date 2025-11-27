@@ -35,11 +35,11 @@ endif
 
 ifeq ($(SRC2DST),)
 ifneq      ($(FILTER0),)
-export SRC2DST =   $(FILTER0) < $< > $@
+SRC2DST =   $(FILTER0) < $< > $@
 else ifneq ($(FILTER1),)
-export SRC2DST =   $(FILTER1) $< > $@
+SRC2DST =   $(FILTER1) $< > $@
 else ifneq ($(FILTER2),)
-export SRC2DST =   $(FILTER2) $< $@
+SRC2DST =   $(FILTER2) $< $@
 else
 define EMSG
 $(UE)Must define SRC2DST='converter $$< > $$@'
@@ -99,15 +99,14 @@ SHELL = /bin/bash
 
 # print command unless -s/--quiet specified
 ifeq ($(findstring s,$(firstword X$(MAKEFLAGS))),)
-Echo = echo "$${SRC2DST}";
+SetX = BASH_XTRACEFD=1 PS4=; set -x;
 else
-Echo =
+SetX =
 endif
 
 $$%$(DST_EXT): $$%$(SRC_EXT)
 	@if [[ $< -nt $@ ]]; then                         \
-	  $(Echo)                                         \
-	  if ! ( $(SRC2DST) ); then                       \
+	  if ! ( $(SetX) $(SRC2DST) ); then               \
 	    E=$$?;                                        \
 	    echo "Failed to make '"$@"'; removing." >&2;  \
 	    $(RM) $@;                                     \
