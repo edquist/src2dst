@@ -68,7 +68,7 @@ endif
 
 # list src & dst files; define default 'all' target and pattern rule/recipe
 
-SRC := $(shell cashquote $(SRC_PAT))
+SRC := $(shell cashquote -e $(SRC_PAT))
 DST := $(SRC:$(SRC_EXT)=$(DST_EXT))
 
 all: $(DST)
