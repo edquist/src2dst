@@ -137,7 +137,7 @@ ifneq ($(REVERSI),)
 
 MAKEFLAGS += --no-print-directory
 
-$(filter-out $(CASHQUOTED),$(MAKECMDGOALS)): ;
+$(filter-out $$%,$(MAKECMDGOALS)): ;
 
 $(MAKECMDGOALS): DWIM
 
