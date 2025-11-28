@@ -29,6 +29,9 @@ SRC2DST may be omitted and inferred from one of FILTER{0,1,2}:
   FILTER1 -> SRC2DST='$(FILTER1)   $< > $@'
   FILTER2 -> SRC2DST='$(FILTER2)   $<   $@'
 
+EOT
+
+  [[ $1 = 2 ]] && cat <<'EOT'
 The FILTER{0,1,2} vars are available as shorthand for the simple cases
 where the filter command takes 0, 1 or 2 arguments for input/output files.
 
@@ -44,7 +47,7 @@ EOT
 }
 
 case $1 in
-  --help) usage ;;
+  --help) usage 2;;
   "") [[ $DST_EXT ]] || usage ;;
 esac
 
