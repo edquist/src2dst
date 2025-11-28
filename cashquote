@@ -3,11 +3,19 @@ use strict;
 
 # print args as bash quoted words that are suitable for make
 
+# specify '-e' to print only filenames that exist
+
+
 sub cashquote {
   return $_ unless /[^\/\w.,+-]/;
   s/([^\/\w.,+-])/sprintf("\\%03o", ord($1))/ge;
   s/(.*\\...)/\$'$1'/;  # put final ' early so .ext still looks normal to make
   $_;
+}
+
+if (@ARGV && $ARGV[0] eq '-e') {
+  shift;
+  @ARGV = grep -e, @ARGV;
 }
 
 print cashquote for @ARGV;
