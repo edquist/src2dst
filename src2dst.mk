@@ -118,7 +118,9 @@ SHORT_DISP = echo $$$* "{$(SRC_EXT) -> $(DST_EXT)}";
 
 $$%$(DST_EXT): $$%$(SRC_EXT)
 	@if [[ $< -nt $@ ]]; then                         \
-	  if ! ( $(SetX) $(SRC2DST) ); then               \
+	  if ( $(SetX) $(SRC2DST) ); then                 \
+	    : OK;                                         \
+	  else                                            \
 	    E=$$?;                                        \
 	    echo "Failed to make '"$@"'; removing." >&2;  \
 	    $(RM) $@;                                     \
