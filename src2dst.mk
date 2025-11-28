@@ -73,6 +73,16 @@ DST := $(SRC:$(SRC_EXT)=$(DST_EXT))
 
 all: $(DST)
 
+
+CLEAN := $(shell cashquote -e $(DST))
+
+clean:
+	$(if $(CLEAN),$(RM) $(CLEAN))
+
+
+.PHONY: all clean
+
+
 SHELL = /bin/bash
 
 # XXX: cashquote is used for files with whitespace, globs, and shell
