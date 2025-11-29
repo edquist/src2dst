@@ -70,6 +70,8 @@ ifeq ($(DST_EXT),$(SRC_EXT))
 endif
 
 
+SHELL = /bin/bash
+
 # list src & dst files; define default 'all' target and pattern rule/recipe
 
 SRC := $(shell cashquote -e $(SRC_PAT))
@@ -98,8 +100,6 @@ clean:
 
 .PHONY: all clean
 
-
-SHELL = /bin/bash
 
 # XXX: cashquote is used for files with whitespace, globs, and shell
 #      metacharacters, but this breaks make's idea of what is up-to-date
