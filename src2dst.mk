@@ -210,8 +210,11 @@ $(MAKECMDGOALS): DWIM
 
 MAIN := $(firstword $(MAKEFILE_LIST))
 
+GOALS := $(REVERSI:%$(SRC_EXT)="%$(DST_EXT)")
+GOALS += $(filter-out $(REVERSI),$(MAKECMDGOALS))
+
 DWIM:
-	@$(MAKE) -f $(MAIN) $(MAKECMDGOALS:%$(SRC_EXT)="%$(DST_EXT)")
+	@$(MAKE) -f $(MAIN) $(GOALS)
 
 .PHONY: DWIM $(MAKECMDGOALS)
 
