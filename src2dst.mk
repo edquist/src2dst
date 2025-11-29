@@ -73,6 +73,18 @@ endif
 # list src & dst files; define default 'all' target and pattern rule/recipe
 
 SRC := $(shell cashquote -e $(SRC_PAT))
+
+# if .ext -> .new.ext,
+# want to avoid .new.ext -> .new.new.ext
+
+# but note that the other way around is not a problem:
+#     .old.ext -> .ext
+# unless .old.old.ext files exit  :-x
+
+ifneq ($(filter %$(SRC_EXT),$(DST_EXT)),)
+SRC := $(filter-out %$(DST_EXT),$(SRC))
+endif
+
 DST := $(SRC:$(SRC_EXT)=$(DST_EXT))
 
 all: $(DST)
@@ -181,7 +193,7 @@ $(CASHQUOTED): ;
 
 # be extra nice and let the user specify a source as if it were a goal
 
-REVERSI := $(filter %$(SRC_EXT),$(MAKECMDGOALS))
+REVERSI := $(filter $(SRC),$(MAKECMDGOALS))
 
 ifneq ($(REVERSI),)
 
