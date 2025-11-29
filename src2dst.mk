@@ -109,24 +109,72 @@ SHELL = /bin/bash
 
 # print command unless -s/--quiet specified
 ifeq ($(findstring s,$(firstword X$(MAKEFLAGS))),)
-SetX = BASH_XTRACEFD=1 PS4=; set -x;
+SetX = exec {BASH_XTRACEFD}>&1; PS4=; set -x;
 else
 SetX =
 endif
 
 SHORT_DISP = echo $$$* "{$(SRC_EXT) -> $(DST_EXT)}";
 
+.ONESHELL:
+
+define xrun_trap =
+trappease () {
+  if [[ $@ -nt $< ]]; then
+    echo "*** Deleting '"$@"'"
+    rm -f -- $@
+  fi
+  trap - INT
+  kill -INT $$$$
+}
+
+trap trappease INT
+endef
+
+
+define xrun1 =
+$(xrun_trap)
+
+if [[ $< -nt $@ ]]; then
+  ( $(SetX) $(SRC2DST) )
+fi
+endef
+
+
+define xrun2 =
+CMDLINE=$$(
+cat <<'__SRC2DST_EOT_INTERNAL__'
+$(SRC2DST)
+__SRC2DST_EOT_INTERNAL__
+)
+
+$(xrun_trap)
+
+if [[ $< -nt $@ ]]; then
+  echo "$$CMDLINE"
+  eval "$$CMDLINE"
+fi
+endef
+
+
+define xrun3 =
+CMDLINE='$(subst ','\'',$(SRC2DST))'
+
+$(xrun_trap)
+
+if [[ $< -nt $@ ]]; then
+  echo "$$CMDLINE"
+  eval "$$CMDLINE"
+fi
+endef
+
+
+ifeq ($(xrunn),)
+xrunn = 1
+endif
+
 $$%$(DST_EXT): $$%$(SRC_EXT)
-	@if [[ $< -nt $@ ]]; then                         \
-	  if ( $(SetX) $(SRC2DST) ); then                 \
-	    : OK;                                         \
-	  else                                            \
-	    E=$$?;                                        \
-	    echo "Failed to make '"$@"'; removing." >&2;  \
-	    $(RM) $@;                                     \
-	    exit $$E;                                     \
-	  fi;                                             \
-	fi
+	@$(xrun$(xrunn))
 
 # normal-looking (ie, non-cashquoted) filenames don't need special treament,
 # and make is presumably more efficient at tracking them
