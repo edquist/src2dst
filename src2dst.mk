@@ -142,22 +142,6 @@ endef
 
 
 define xrun2 =
-CMDLINE=$$(
-cat <<'__SRC2DST_EOT_INTERNAL__'
-$(SRC2DST)
-__SRC2DST_EOT_INTERNAL__
-)
-
-$(xrun_trap)
-
-if [[ $< -nt $@ ]]; then
-  echo "$$CMDLINE"
-  eval "$$CMDLINE"
-fi
-endef
-
-
-define xrun3 =
 CMDLINE='$(subst ','\'',$(SRC2DST))'
 
 $(xrun_trap)
