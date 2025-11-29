@@ -65,6 +65,10 @@ else ifeq ($(SRC_PAT),)
 SRC_PAT := *$(SRC_EXT)
 endif
 
+ifeq ($(DST_EXT),$(SRC_EXT))
+  $(error $(UE)DST_EXT must be different from SRC_EXT )
+endif
+
 
 # list src & dst files; define default 'all' target and pattern rule/recipe
 
