@@ -65,10 +65,28 @@ else ifeq ($(SRC_PAT),)
 SRC_PAT := *$(SRC_EXT)
 endif
 
+ifeq ($(DST_EXT),$(SRC_EXT))
+  $(error $(UE)DST_EXT must be different from SRC_EXT )
+endif
+
+
+SHELL = /bin/bash
 
 # list src & dst files; define default 'all' target and pattern rule/recipe
 
 SRC := $(shell cashquote -e $(SRC_PAT))
+
+# if .ext -> .new.ext,
+# want to avoid .new.ext -> .new.new.ext
+
+# but note that the other way around is not a problem:
+#     .old.ext -> .ext
+# unless .old.old.ext files exit  :-x
+
+ifneq ($(filter %$(SRC_EXT),$(DST_EXT)),)
+SRC := $(filter-out %$(DST_EXT),$(SRC))
+endif
+
 DST := $(SRC:$(SRC_EXT)=$(DST_EXT))
 
 all: $(DST)
@@ -82,8 +100,6 @@ clean:
 
 .PHONY: all clean
 
-
-SHELL = /bin/bash
 
 # XXX: cashquote is used for files with whitespace, globs, and shell
 #      metacharacters, but this breaks make's idea of what is up-to-date
@@ -182,7 +198,7 @@ $(CASHQUOTED): ;
 
 # be extra nice and let the user specify a source as if it were a goal
 
-REVERSI := $(filter %$(SRC_EXT),$(MAKECMDGOALS))
+REVERSI := $(filter $(SRC),$(MAKECMDGOALS))
 
 ifneq ($(REVERSI),)
 
