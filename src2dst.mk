@@ -155,6 +155,11 @@ fi
 endef
 
 
+shellquote = '$(subst ','\'',$1)'
+
+xrun4 = xrun-make-target $< $@ $(call shellquote,$(SRC2DST))
+
+
 ifeq ($(xrunn),)
 xrunn = 1
 endif
