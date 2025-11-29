@@ -176,9 +176,7 @@ shellquote = '$(subst ','\'',$1)'
 xrun4 = xrun-make-target $< $@ $(call shellquote,$(SRC2DST))
 
 
-ifeq ($(xrunn),)
-xrunn = 1
-endif
+xrunn ?= 2
 
 $$%$(DST_EXT): $$%$(SRC_EXT)
 	@$(xrun$(xrunn))
