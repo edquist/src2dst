@@ -110,8 +110,10 @@ SHELL = /bin/bash
 # print command unless -s/--quiet specified
 ifeq ($(findstring s,$(firstword X$(MAKEFLAGS))),)
 SetX = exec {BASH_XTRACEFD}>&1; PS4=; set -x;
+Echo = echo "$$CMDLINE"
 else
 SetX =
+Echo =
 endif
 
 SHORT_DISP = echo $$$* "{$(SRC_EXT) -> $(DST_EXT)}";
@@ -147,7 +149,7 @@ CMDLINE='$(subst ','\'',$(SRC2DST))'
 $(xrun_trap)
 
 if [[ $< -nt $@ ]]; then
-  echo "$$CMDLINE"
+  $(Echo)
   eval "$$CMDLINE"
 fi
 endef
