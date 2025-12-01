@@ -1,0 +1,19 @@
+#!/usr/bin/perl -lwp
+use strict;
+
+BEGIN { $| = 1; }
+
+sub filt {
+  my $nnn = $1;
+  my $c = chr(oct($nnn));
+  return $c =~ /[\001-\037\\']/ ? "\\$nnn" : $c;
+}
+
+sub subbie {
+  my $x = $1;
+  $x =~ s/\\(\d{3})/filt/ge;
+  "\$'$x'";
+}
+
+s/\$'([^']+)'/subbie/ge;
+

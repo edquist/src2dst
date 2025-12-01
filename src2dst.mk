@@ -135,7 +135,7 @@ clean:
 
 # print command unless -s/--quiet specified
 ifeq ($(findstring s,$(firstword X$(MAKEFLAGS))),)
-Echo = echo "$$CMDLINE"
+Echo = echo "$$CMDLINE" | pretty-cash
 else
 Echo =
 endif
