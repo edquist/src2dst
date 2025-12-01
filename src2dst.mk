@@ -142,6 +142,9 @@ SetX =
 Echo =
 endif
 
+shellquote = '$(subst ','\'',$1)'
+
+SQ_SRC2DST = $(call shellquote,$(SRC2DST))
 
 
 define xrun_trap =
@@ -168,7 +171,7 @@ endef
 
 
 define xrun2 =
-CMDLINE='$(subst ','\'',$(SRC2DST))'
+CMDLINE=$(SQ_SRC2DST)
 
 $(xrun_trap)
 
@@ -179,9 +182,7 @@ fi
 endef
 
 
-shellquote = '$(subst ','\'',$1)'
-
-xrun4 = xrun-make-target $< $@ $(call shellquote,$(SRC2DST))
+xrun4 = xrun-make-target $< $@ $(SQ_SRC2DST)
 
 
 xrunn ?= 2
