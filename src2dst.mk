@@ -104,12 +104,16 @@ all: $(DST)
 
 CLEAN := $(shell cashquote -e $(DST))
 
+# use annoying helper vars to tidy up printed clean recipe
+
 nil =
 sp  = $(nil) #
+
 define nl =
 
 
 endef
+
 CLEAN := $(subst $(sp),$(sp)\$(nl)      ,$(CLEAN))
 
 clean:
