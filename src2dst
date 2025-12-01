@@ -59,7 +59,7 @@ while [[ $1 = *=* ]]; do
 done
 
 case $* in
-  clean) src2dst.mk "${defs[@]}" $(cashquote "$@") | pretty-cash ;;
+  clean) src2dst.mk "${defs[@]}" $(cashquote "$@") | petty-cash ;;
       *) src2dst.mk "${defs[@]}" $(cashquote "$@") ;;
 esac
 
