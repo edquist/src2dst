@@ -135,10 +135,8 @@ clean:
 
 # print command unless -s/--quiet specified
 ifeq ($(findstring s,$(firstword X$(MAKEFLAGS))),)
-SetX = exec {BASH_XTRACEFD}>&1; PS4=; set -x;
 Echo = echo "$$CMDLINE"
 else
-SetX =
 Echo =
 endif
 
@@ -147,7 +145,9 @@ shellquote = '$(subst ','\'',$1)'
 SQ_SRC2DST = $(call shellquote,$(SRC2DST))
 
 
-define xrun_trap =
+define xrun2 =
+CMDLINE=$(SQ_SRC2DST)
+
 trappease () {
   if [[ $@ -nt $< ]]; then
     echo "*** Deleting '"$@"'"
@@ -158,22 +158,6 @@ trappease () {
 }
 
 trap trappease INT
-endef
-
-
-define xrun1 =
-$(xrun_trap)
-
-if [[ $< -nt $@ ]]; then
-  ( $(SetX) $(SRC2DST) )
-fi
-endef
-
-
-define xrun2 =
-CMDLINE=$(SQ_SRC2DST)
-
-$(xrun_trap)
 
 if [[ $< -nt $@ ]]; then
   $(Echo)
