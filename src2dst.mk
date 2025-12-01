@@ -171,8 +171,6 @@ xrun4 = xrun-make-target $< $@ $(SQ_SRC2DST)
 
 xrunn ?= 2
 
-$$%$(DST_EXT): $$%$(SRC_EXT)
-	@$(xrun$(xrunn))
 
 # normal-looking (ie, non-cashquoted) filenames don't need special treament,
 # and make is presumably more efficient at tracking them
@@ -180,11 +178,15 @@ $$%$(DST_EXT): $$%$(SRC_EXT)
 %$(DST_EXT): %$(SRC_EXT)
 	$(SRC2DST)
 
-CASHQUOTED := $(filter $$%,$(SRC))
+CASHQUOTED_SRC := $(filter $$%,$(SRC))
+CASHQUOTED_DST := $(filter $$%,$(DST))
 
-.PHONY: $(CASHQUOTED)
+.PHONY: $(CASHQUOTED_SRC) $(CASHQUOTED_DST)
 
-$(CASHQUOTED): ;
+$(CASHQUOTED_SRC): ;
+
+$(CASHQUOTED_DST): %$(DST_EXT): %$(SRC_EXT)
+	@$(xrun$(xrunn))
 
 
 # be extra nice and let the user specify a source as if it were a goal
