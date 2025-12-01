@@ -70,6 +70,7 @@ ifeq ($(DST_EXT),$(SRC_EXT))
 endif
 
 
+
 # SHELL = /bin/bash
 
 # HACK: ensure recipe text is preserved verbatim
@@ -77,6 +78,8 @@ endif
 
  SHELL      = /usr/bin/env
 .SHELLFLAGS = /bin/bash -c
+
+.ONESHELL:
 
 
 # list src & dst files; define default 'all' target and pattern rule/recipe
@@ -141,7 +144,6 @@ endif
 
 SHORT_DISP = echo $$$* "{$(SRC_EXT) -> $(DST_EXT)}";
 
-.ONESHELL:
 
 define xrun_trap =
 trappease () {
