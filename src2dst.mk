@@ -163,7 +163,7 @@ trap trappease INT
 
 if [[ $$IN -nt $$OUT ]]; then
   [[ $$WantEcho ]] &&
-  echo "$$CMDLINE"
+  echo "$$CMDLINE" | pretty-cash
   eval "$$CMDLINE"
 elif [[ $$EXPLICITLY_REQUESTED = yes ]]; then
   [[ $$WantEcho ]] &&
