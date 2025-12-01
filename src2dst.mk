@@ -135,9 +135,9 @@ clean:
 
 # print command unless -s/--quiet specified
 ifeq ($(findstring s,$(firstword X$(MAKEFLAGS))),)
-Echo = echo "$$CMDLINE"
+export WantEcho = Y
 else
-Echo =
+export WantEcho =
 endif
 
 shellquote = '$(subst ','\'',$1)'
@@ -159,10 +159,14 @@ trappease () {
 
 trap trappease INT
 
-[[ $< -nt $@ ]] || exit 0
-
-$(Echo)
-eval "$$CMDLINE"
+if [[ $< -nt $@ ]]; then
+  [[ $$WantEcho ]] &&
+  echo "$$CMDLINE"
+  eval "$$CMDLINE"
+elif [[ $$EXPLICITLY_REQUESTED = yes ]]; then
+  [[ $$WantEcho ]] &&
+  echo "xrun: '"$@"' is up to date."
+fi
 endef
 
 
@@ -187,6 +191,9 @@ $(CASHQUOTED_SRC): ;
 
 $(CASHQUOTED_DST): %$(DST_EXT): %$(SRC_EXT)
 	@$(xrun$(xrunn))
+
+
+$(MAKECMDGOALS): export EXPLICITLY_REQUESTED = yes
 
 
 # be extra nice and let the user specify a source as if it were a goal
