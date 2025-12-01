@@ -70,7 +70,14 @@ ifeq ($(DST_EXT),$(SRC_EXT))
 endif
 
 
-SHELL = /bin/bash
+# SHELL = /bin/bash
+
+# HACK: ensure recipe text is preserved verbatim
+# https://savannah.gnu.org/bugs/index.php?67750
+
+ SHELL      = /usr/bin/env
+.SHELLFLAGS = /bin/bash -c
+
 
 # list src & dst files; define default 'all' target and pattern rule/recipe
 
