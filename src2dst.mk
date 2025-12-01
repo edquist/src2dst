@@ -142,7 +142,6 @@ SetX =
 Echo =
 endif
 
-SHORT_DISP = echo $$$* "{$(SRC_EXT) -> $(DST_EXT)}";
 
 
 define xrun_trap =
