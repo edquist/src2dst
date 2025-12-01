@@ -146,12 +146,14 @@ SQ_SRC2DST = $(call shellquote,$(SRC2DST))
 
 
 define xrun2 =
+IN=$<
+OUT=$@
 CMDLINE=$(SQ_SRC2DST)
 
 trappease () {
-  if [[ $@ -nt $< ]]; then
-    echo "*** Deleting '"$@"'"
-    rm -f -- $@
+  if [[ $$OUT -nt $$IN ]]; then
+    echo "*** Deleting '$$OUT'"
+    rm -f -- "$$OUT"
   fi
   trap - INT
   kill -INT $$$$
@@ -159,13 +161,13 @@ trappease () {
 
 trap trappease INT
 
-if [[ $< -nt $@ ]]; then
+if [[ $$IN -nt $$OUT ]]; then
   [[ $$WantEcho ]] &&
   echo "$$CMDLINE"
   eval "$$CMDLINE"
 elif [[ $$EXPLICITLY_REQUESTED = yes ]]; then
   [[ $$WantEcho ]] &&
-  echo "xrun: '"$@"' is up to date."
+  echo "xrun: '$$OUT' is up to date."
 fi
 endef
 
