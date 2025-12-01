@@ -104,6 +104,14 @@ all: $(DST)
 
 CLEAN := $(shell cashquote -e $(DST))
 
+nil =
+sp  = $(nil) #
+define nl =
+
+
+endef
+CLEAN := $(subst $(sp),$(sp)\$(nl)      ,$(CLEAN))
+
 clean:
 	$(if $(CLEAN),$(RM) $(CLEAN))
 
