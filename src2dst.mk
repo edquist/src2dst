@@ -159,10 +159,10 @@ trappease () {
 
 trap trappease INT
 
-if [[ $< -nt $@ ]]; then
-  $(Echo)
-  eval "$$CMDLINE"
-fi
+[[ $< -nt $@ ]] || exit 0
+
+$(Echo)
+eval "$$CMDLINE"
 endef
 
 
