@@ -7,9 +7,9 @@ use strict;
 
 
 sub cashquote {
-  return $_ unless /[^\/\w.,+-]/;
-  s/([^\/\w.,+-])/sprintf("\\%03o", ord($1))/ge;
-  s/(.*\\...)/\$'$1'/;  # put final ' early so .ext still looks normal to make
+  return $_ unless /[^\/\w.,~+-]/ || /^~/;
+  s/([^\/\w.,~+-])/sprintf("\\%03o", ord($1))/ge;
+  s/^(|.*\\...)/\$'$1'/;  # put final ' early so .ext still looks normal to make
   $_;
 }
 
