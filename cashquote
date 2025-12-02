@@ -10,7 +10,7 @@ sub cashquote {
   return $_ unless /[^\/\w.,~+-]/ || /^~/;
   s/([^\/\w.,~+-])/sprintf("\\%03o", ord($1))/ge;
   # put final ' early so .ext still looks normal to make
-  s/^(|.*\\...)/\$'$1'/;
+  s/^(.*\\...)/\$'$1'/ || s/^/\$''/;
   $_;
 }
 
