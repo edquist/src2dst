@@ -147,9 +147,9 @@ clean:
 
 # print command unless -s/--quiet specified
 ifeq ($(findstring s,$(firstword X$(MAKEFLAGS))),)
-export WantEcho = Y
+export WANT_ECHO = yes
 else
-export WantEcho =
+export WANT_ECHO =
 endif
 
 shellquote = '$(subst ','\'',$1)'
@@ -174,11 +174,11 @@ trappease () {
 trap trappease INT
 
 if [[ $$IN -nt $$OUT ]]; then
-  [[ $$WantEcho ]] &&
+  [[ $$WANT_ECHO = yes ]] &&
   echo "$$CMDLINE" | petty-cash
   eval "$$CMDLINE"
 elif [[ $$EXPLICITLY_REQUESTED = yes ]]; then
-  [[ $$WantEcho ]] &&
+  [[ $$WANT_ECHO = yes ]] &&
   echo "xrun: '$$OUT' is up to date."
 fi
 endef
@@ -207,6 +207,7 @@ $(CASHQUOTED_DST): %$(DST_EXT): %$(SRC_EXT)
 	@$(xrun$(xrunn))
 
 
+export EXPLICITLY_REQUESTED =
 $(MAKECMDGOALS): export EXPLICITLY_REQUESTED = yes
 
 
