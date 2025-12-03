@@ -1,6 +1,14 @@
 #!/usr/bin/perl -lwp
 use strict;
 
+# For display purposes, attempt to undo cashquoted escapes
+# for everything except backslash, apostrophe, and control chars,
+# for anthing that looks cashquoted.
+#
+# If the leading $ is actually quoted in context, all bets are off.
+# (This is not a fully-fledged shell parser.)
+
+
 BEGIN { $| = 1; }
 
 sub filt {
