@@ -81,6 +81,8 @@ endif
 
 .ONESHELL:
 
+.DELETE_ON_ERROR:
+
 
 # list src & dst files; define default 'all' target and pattern rule/recipe
 

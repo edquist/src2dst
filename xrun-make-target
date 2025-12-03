@@ -4,11 +4,15 @@ IN=$1
 OUT=$2
 CMDLINE=$3
 
-trappease () {
+remove_bad_output () {
   if [[ $OUT -nt $IN ]]; then
-    echo "*** Deleting '$OUT'"
+    echo "*** xrun: Deleting '$OUT'"
     rm -f -- "$OUT"
   fi
+}
+
+trappease () {
+  remove_bad_output
   trap - "$1"
   kill -"$1" $$
 }
@@ -19,7 +23,7 @@ trap "trappease TERM" TERM
 if [[ $IN -nt $OUT ]]; then
   [[ $WANT_ECHO = yes ]] &&
   echo "$CMDLINE" | petty-cash
-  eval "$CMDLINE"
+  eval "$CMDLINE" || remove_bad_output
 elif [[ $EXPLICITLY_REQUESTED = yes ]]; then
   [[ $WANT_ECHO = yes ]] &&
   echo "xrun: '$OUT' is up to date."
