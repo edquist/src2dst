@@ -9,7 +9,7 @@ use strict;
 my $needs_esc = qr/[^\x80-\xff\/\w.,~+-]/;
 
 sub cashquote {
-  return $_ unless /$needs_esc/ || /^~/;
+  return $_ unless /$needs_esc/ || /^~/ || /^$/;
   s/($needs_esc)/sprintf("\\%03o", ord($1))/ge;
   # put final ' early so .ext still looks normal to make
   s/^(.*\\...)/\$'$1'/ || s/^/\$''/;
