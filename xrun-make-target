@@ -9,11 +9,12 @@ trappease () {
     echo "*** Deleting '$OUT'"
     rm -f -- "$OUT"
   fi
-  trap - INT
-  kill -INT $$
+  trap - "$1"
+  kill -"$1" $$
 }
 
-trap trappease INT
+trap "trappease INT"  INT
+trap "trappease TERM" TERM
 
 if [[ $IN -nt $OUT ]]; then
   [[ $WANT_ECHO = yes ]] &&
