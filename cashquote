@@ -4,9 +4,11 @@ use strict;
 # print args as bash quoted words that are suitable for make
 
 # specify '-e' to print only filenames that exist
+# specify '-a' to escape non-ascii chars
 
 
 my $needs_esc = qr/[^\x80-\xff\/\w.,~+-]/;
+my $ascii_esc = qr/[^\/\w.,~+-]/;
 
 sub cashquote {
   return $_ unless /$needs_esc/ || /^~/ || /^$/;
@@ -16,9 +18,12 @@ sub cashquote {
   $_;
 }
 
-if (@ARGV && $ARGV[0] eq '-e') {
-  shift;
-  @ARGV = grep -e, @ARGV;
+while (@ARGV && $ARGV[0] =~ /^-/) {
+  my $a = shift;
+  $a eq '-e' ? @ARGV = grep -e, @ARGV  :
+  $a eq '-a' ? $needs_esc = $ascii_esc :
+  $a eq '--' ? last
+             : do { unshift @ARGV, $a; last; }
 }
 
 print cashquote for @ARGV;
