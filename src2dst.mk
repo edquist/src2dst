@@ -129,6 +129,7 @@ clean:
 #      metacharacters, but this breaks make's idea of what is up-to-date
 #      or not - such targets are phony and must get remade regardless.
 #      So, we lamely add bash timestamp comparison to the recipe.
+#      (The recipe now lives in the standalone xrun-make-target script.)
 #
 # XXX: Unfortunately, failed phony targets (eg, with ^C) will not cause make
 #      to remove the real unfinished output file.  So we add logic for this.
@@ -159,39 +160,6 @@ shellquote = '$(subst ','\'',$1)'
 SQ_SRC2DST = $(call shellquote,$(SRC2DST))
 
 
-define xrun2 =
-IN=$<
-OUT=$@
-CMDLINE=$(SQ_SRC2DST)
-
-trappease () {
-  if [[ $$OUT -nt $$IN ]]; then
-    echo "*** Deleting '$$OUT'"
-    rm -f -- "$$OUT"
-  fi
-  trap - INT
-  kill -INT $$$$
-}
-
-trap trappease INT
-
-if [[ $$IN -nt $$OUT ]]; then
-  [[ $$WANT_ECHO = yes ]] &&
-  echo "$$CMDLINE" | petty-cash
-  eval "$$CMDLINE"
-elif [[ $$EXPLICITLY_REQUESTED = yes ]]; then
-  [[ $$WANT_ECHO = yes ]] &&
-  echo "xrun: '$$OUT' is up to date."
-fi
-endef
-
-
-xrun4 = xrun-make-target $< $@ $(SQ_SRC2DST)
-
-
-xrunn ?= 2
-
-
 # normal-looking (ie, non-cashquoted) filenames don't need special treament,
 # and make is presumably more efficient at tracking them
 
@@ -206,7 +174,7 @@ CASHQUOTED_DST := $(filter $$%,$(DST))
 $(CASHQUOTED_SRC): ;
 
 $(CASHQUOTED_DST): %$(DST_EXT): %$(SRC_EXT)
-	@$(xrun$(xrunn))
+	@xrun-make-target $< $@ $(SQ_SRC2DST)
 
 
 export EXPLICITLY_REQUESTED =
