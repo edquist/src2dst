@@ -33,14 +33,6 @@ ifeq ($(DST_EXT),)
   $(error $(UE)Must set DST_EXT=.ext2 )
 endif
 
-ifeq ($(SRC2DST),)
-ifneq      ($(FILTER0),)
-SRC2DST =   $(FILTER0) < $< > $@
-else ifneq ($(FILTER1),)
-SRC2DST =   $(FILTER1) $< > $@
-else ifneq ($(FILTER2),)
-SRC2DST =   $(FILTER2) $< $@
-else
 define EMSG
 $(UE)Must define SRC2DST='converter $$< > $$@'
 
@@ -52,6 +44,24 @@ OR define one of FILTER{0,1,2}=converter (taking 0,1,2 args, respectively)
 
 
 endef
+
+converter_vars := $(filter SRC2DST FILTER0 FILTER1 FILTER2,$(.VARIABLES))
+n_conv_vars    := $(words $(converter_vars))
+
+ifeq (0,$(n_conv_vars))
+  $(error $(EMSG))
+else ifneq (1,$(n_conv_vars))
+  $(error $(EMSG)*** Multiple defined: $(converter_vars))
+endif
+
+ifeq ($(SRC2DST),)
+ifneq      ($(FILTER0),)
+SRC2DST =   $(FILTER0) < $< > $@
+else ifneq ($(FILTER1),)
+SRC2DST =   $(FILTER1) $< > $@
+else ifneq ($(FILTER2),)
+SRC2DST =   $(FILTER2) $< $@
+else
   $(error $(EMSG))
 endif
 endif
