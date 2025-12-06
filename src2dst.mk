@@ -54,7 +54,7 @@ else ifneq (1,$(n_conv_vars))
   $(error $(EMSG)*** Multiple defined: $(converter_vars))
 endif
 
-ifeq ($(SRC2DST),)
+ifeq       ($(SRC2DST),)
 ifneq      ($(FILTER0),)
 SRC2DST =   $(FILTER0) < $< > $@
 else ifneq ($(FILTER1),)
