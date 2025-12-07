@@ -20,7 +20,7 @@ sub filt {
 sub subbie {
   my $x = $1;
   $x =~ s/\\(\d{3})/filt/ge;
-  "\$'$x'";
+  $x =~ /\\/ ? "\$'$x'" : "'$x'";
 }
 
 s/\$'([^']+)'/subbie/ge;
