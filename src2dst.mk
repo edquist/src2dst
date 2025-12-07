@@ -80,6 +80,12 @@ ifeq ($(DST_EXT),$(SRC_EXT))
 endif
 
 
+ifeq  ($(filter clean,$(MAKECMDGOALS)),clean)
+ifneq (1,$(words $(MAKECMDGOALS)))
+  $(error $(UE)Can't mix 'clean' with other targets - sorry)
+endif
+endif
+
 
 # SHELL = /bin/bash
 
