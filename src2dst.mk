@@ -183,12 +183,6 @@ shellquote = '$(subst ','\'',$1)'
 SQ_SRC2DST = $(call shellquote,$(SRC2DST))
 
 
-# normal-looking (ie, non-cashquoted) filenames don't need special treament,
-# and make is presumably more efficient at tracking them
-
-%$(DST_EXT): %$(SRC_EXT)
-	$(SRC2DST)
-
 only-cashquoted = $(foreach F,$1,$(if $(findstring $$,$F),$F))
 non-cashquoted  = $(foreach F,$1,$(if $(findstring $$,$F),,$F))
 
@@ -196,11 +190,6 @@ CASHQUOTED_SRC := $(call only-cashquoted,$(SRC))
 CASHQUOTED_DST := $(call only-cashquoted,$(DST))
 
 .PHONY: $(CASHQUOTED_SRC) $(CASHQUOTED_DST)
-
-$(CASHQUOTED_SRC): ;
-
-$(CASHQUOTED_DST): %$(DST_EXT): %$(SRC_EXT)
-	@xrun-make-target $< $@ $(SQ_SRC2DST)
 
 
 export EXPLICITLY_REQUESTED =
@@ -211,18 +200,35 @@ $(MAKECMDGOALS): export EXPLICITLY_REQUESTED = yes
 
 REVERSI := $(filter $(SRC),$(MAKECMDGOALS))
 
-ifneq ($(REVERSI),)
+ifeq ($(REVERSI),)
+
+# normal-looking (ie, non-cashquoted) filenames don't need special treament,
+# and make is presumably more efficient at tracking them
+
+$(DST_PAT): $(SRC_PAT)
+	$(SRC2DST)
+
+
+# but, pass cashquoted filenames to helper script
+
+$(CASHQUOTED_SRC): ;
+
+$(CASHQUOTED_DST): $(DST_PAT): $(SRC_PAT)
+	@xrun-make-target $< $@ $(SQ_SRC2DST)
+
+else
 
 MAKEFLAGS += --no-print-directory
 
-$(call non-cashquoted,$(MAKECMDGOALS)): ;
+$(MAKECMDGOALS): ;
 
 $(MAKECMDGOALS): DWIM
 
 MAIN := $(firstword $(MAKEFILE_LIST))
 
-GOALS := $(REVERSI:%$(SRC_EXT)=%$(DST_EXT))
+GOALS := $(REVERSI:$(SRC_PAT)=$(DST_PAT))
 GOALS += $(filter-out $(REVERSI),$(MAKECMDGOALS))
+GOALS := $(sort $(GOALS))
 
 DWIM:
 	@$(MAKE) -f $(MAIN) $(GOALS:%="%")
