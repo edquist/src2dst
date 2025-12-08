@@ -5,18 +5,17 @@ use strict;
 
 # specify '-e' to print only filenames that exist
 # specify '-a' to escape non-ascii chars
+# specify '-%' to leave '%' unescaped (for make patterns)
 
 
 my $needs_esc = qr/[^\x80-\xff\/\w.,~+-]/;
 my $ascii_esc = qr/[^\/\w.,~+-]/;
+my $pat_quote = qr/[^\/\w.,%~+-]/;
 
 sub cashquote {
   return $_ unless /$needs_esc/ || /^~/ || /^$/;
-  s/($needs_esc)/sprintf("\\%03o", ord($1))/ge;
-  # quote as little as possible so prefix and .ext look normal to make
-  s/^(~.*\\...)/\$'$1'/
-  || ( s/(\\...)/\$'$1/ && s/^(.*\\...)/$1'/ )
-  || s/^/\$''/;
+  s/($needs_esc)/sprintf("\$'\\%03o'", ord($1))/ge;
+  s/^/\$''/ if (/^~/ || /^$/);
   $_;
 }
 
@@ -24,6 +23,7 @@ while (@ARGV && $ARGV[0] =~ /^-/) {
   my $a = shift;
   $a eq '-e' ? @ARGV = grep -e, @ARGV  :
   $a eq '-a' ? $needs_esc = $ascii_esc :
+  $a eq '-%' ? $needs_esc = $pat_quote :
   $a eq '--' ? last
              : do { unshift @ARGV, $a; last; }
 }
