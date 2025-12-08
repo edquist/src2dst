@@ -108,7 +108,7 @@ endif
 
 # list src & dst files; define default 'all' target and pattern rule/recipe
 
-SRC := $(shell cashquote -e $(SRC_INC))
+SRCS := $(shell cashquote -e $(SRC_INC))
 
 # if .ext -> .new.ext,
 # want to avoid .new.ext -> .new.new.ext
@@ -119,15 +119,15 @@ SRC := $(shell cashquote -e $(SRC_INC))
 # unless .old.old.ext files exit  :-x
 
 ifneq ($(filter $(SRC_PAT),$(DST_PAT)),)
-SRC := $(filter-out $(DST_PAT),$(SRC))
+SRCS := $(filter-out $(DST_PAT),$(SRCS))
 endif
 
-DST := $(SRC:$(SRC_PAT)=$(DST_PAT))
+DSTS := $(SRCS:$(SRC_PAT)=$(DST_PAT))
 
-all: $(DST)
+all: $(DSTS)
 
 
-CLEAN := $(shell cashquote -e $(DST))
+CLEAN := $(shell cashquote -e $(DSTS))
 
 # use annoying helper vars to tidy up printed clean recipe
 
@@ -186,8 +186,8 @@ SQ_SRC2DST = $(call shellquote,$(SRC2DST))
 only-cashquoted = $(foreach F,$1,$(if $(findstring $$,$F),$F))
 non-cashquoted  = $(foreach F,$1,$(if $(findstring $$,$F),,$F))
 
-CASHQUOTED_SRC := $(call only-cashquoted,$(SRC))
-CASHQUOTED_DST := $(call only-cashquoted,$(DST))
+CASHQUOTED_SRC := $(call only-cashquoted,$(SRCS))
+CASHQUOTED_DST := $(call only-cashquoted,$(DSTS))
 
 .PHONY: $(CASHQUOTED_SRC) $(CASHQUOTED_DST)
 
@@ -198,7 +198,7 @@ $(MAKECMDGOALS): export EXPLICITLY_REQUESTED = yes
 
 # be extra nice and let the user specify a source as if it were a goal
 
-SRC_GOALS := $(filter $(SRC),$(MAKECMDGOALS))
+SRC_GOALS := $(filter $(SRCS),$(MAKECMDGOALS))
 
 ifeq ($(SRC_GOALS),)
 
