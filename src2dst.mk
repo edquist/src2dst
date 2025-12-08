@@ -2,12 +2,15 @@
 
 # should define:
 #
-#   SRC_PAT = outxx-*.ext1
-#   SRC_EXT = .ext1
-#   DST_EXT = .ext2
+#   SRC     = [[pfx1]%].ext1
+#   DST     = [[pfx2]%].ext2
 #   SRC2DST = converter $< > $@
 #
-# SRC_PAT or SRC_EXT may be omitted and will be inferred from the other
+# may also define a SRC_INC glob to restrict SRC filenames:
+#
+#   SRC_INC = a-peculiar-*-pattern-*.ext1
+#
+# in which case SRC may be omitted and will be inferred as %.ext1
 #
 # SRC2DST may be omitted and inferred from one of FILTER{0,1,2}:
 #
@@ -23,14 +26,14 @@ Usage Error:
 *** 
 endef
 
-ifeq ($(SRC_EXT),)
-ifeq ($(SRC_PAT),)
-  $(error $(UE)Must set SRC_EXT=.ext1 or SRC_PAT='*.ext1' )
+ifeq ($(SRC),)
+ifeq ($(SRC_INC),)
+  $(error $(UE)Must set SRC=[[pfx1]%].ext1 or SRC_INC='*.ext1' )
 endif
 endif
 
-ifeq ($(DST_EXT),)
-  $(error $(UE)Must set DST_EXT=.ext2 )
+ifeq ($(DST),)
+  $(error $(UE)Must set DST=[[pfx2]%].ext2 )
 endif
 
 define EMSG
@@ -66,19 +69,24 @@ else
 endif
 endif
 
+# .ext -> %.ext
+ext-to-pat = $(if $(findstring %,$1),$1,%$1)
 
-# infer SRC_PAT or SRC_EXT from the other if missing
+# infer SRC_PAT from SRC or SRC_INC;
+# infer SRC_INC from SRC_PAT if not provided
 
-ifeq ($(SRC_EXT),)
-SRC_EXT := $(suffix $(SRC_PAT))
-else ifeq ($(SRC_PAT),)
-SRC_PAT := *$(SRC_EXT)
+ifeq ($(SRC),)
+SRC_PAT := %$(suffix $(SRC_INC))
+else ifeq ($(SRC_INC),)
+SRC_PAT := $(call ext-to-pat,$(SRC))
+SRC_INC := $(subst %,*,$(SRC_PAT))
 endif
 
-ifeq ($(DST_EXT),$(SRC_EXT))
-  $(error $(UE)DST_EXT must be different from SRC_EXT )
-endif
+DST_PAT := $(call ext-to-pat,$(DST))
 
+ifeq ($(DST_PAT),$(SRC_PAT))
+  $(error $(UE)DST must be different from SRC )
+endif
 
 ifeq  ($(filter clean,$(MAKECMDGOALS)),clean)
 ifneq (1,$(words $(MAKECMDGOALS)))
@@ -87,10 +95,11 @@ endif
 endif
 
 
-# SHELL = /bin/bash
 
 # HACK: ensure recipe text is preserved verbatim
 # https://savannah.gnu.org/bugs/index.php?67750
+
+#SHELL      = /bin/bash
 
  SHELL      = /usr/bin/env
 .SHELLFLAGS = /bin/bash -c
@@ -100,27 +109,30 @@ endif
 .DELETE_ON_ERROR:
 
 
-# list src & dst files; define default 'all' target and pattern rule/recipe
+# list src & dst files explicitly, cashquoting whitespace, etc.;
 
-SRC := $(shell cashquote -e $(SRC_PAT))
+SRCS := $(shell cashquote -e $(SRC_INC))
 
-# if .ext -> .new.ext,
-# want to avoid .new.ext -> .new.new.ext
+# but avoid dst files being treated as srcs on successive runs, eg:
+
+#       .ext -> .new.ext  -> .new.new.ext
+#      %.ext -> new.%.ext -> new.new.%.ext
 
 # but note that the other way around is not a problem:
 #     .old.ext -> .ext
-# unless .old.old.ext files exit  :-x
+# unless .old.old.ext files exit, which we will not take care to handle.
+# (it's avoidable, and it won't expand endlessly, in any case.)
 
-ifneq ($(filter %$(SRC_EXT),$(DST_EXT)),)
-SRC := $(filter-out %$(DST_EXT),$(SRC))
+ifneq ($(filter $(SRC_PAT),$(DST_PAT)),)
+SRCS := $(filter-out $(DST_PAT),$(SRCS))
 endif
 
-DST := $(SRC:$(SRC_EXT)=$(DST_EXT))
+DSTS := $(SRCS:$(SRC_PAT)=$(DST_PAT))
 
-all: $(DST)
+all: $(DSTS)
 
 
-CLEAN := $(shell cashquote -e $(DST))
+CLEAN := $(shell cashquote -e $(DSTS))
 
 # use annoying helper vars to tidy up printed clean recipe
 
@@ -154,7 +166,7 @@ clean:
 #      as command line goals.  You can either make all targets (the default),
 #      or else cashquote the names on the cmdline, eg:
 #
-#          SRC_EXT=.src DST_EXT=.dst SRC2DST='...' \
+#          SRC=.src DST=.dst SRC2DST='...' \
 #          src2dst.mk $(cashquote "awkward file name"*.src)
 #
 #      (Works for .dst target names or .src sources via DWIM logic.)
@@ -176,21 +188,13 @@ shellquote = '$(subst ','\'',$1)'
 SQ_SRC2DST = $(call shellquote,$(SRC2DST))
 
 
-# normal-looking (ie, non-cashquoted) filenames don't need special treament,
-# and make is presumably more efficient at tracking them
+only-cashquoted = $(foreach F,$1,$(if $(findstring $$,$F),$F))
+non-cashquoted  = $(foreach F,$1,$(if $(findstring $$,$F),,$F))
 
-%$(DST_EXT): %$(SRC_EXT)
-	$(SRC2DST)
-
-CASHQUOTED_SRC := $(filter $$%,$(SRC))
-CASHQUOTED_DST := $(filter $$%,$(DST))
+CASHQUOTED_SRC := $(call only-cashquoted,$(SRCS))
+CASHQUOTED_DST := $(call only-cashquoted,$(DSTS))
 
 .PHONY: $(CASHQUOTED_SRC) $(CASHQUOTED_DST)
-
-$(CASHQUOTED_SRC): ;
-
-$(CASHQUOTED_DST): %$(DST_EXT): %$(SRC_EXT)
-	@xrun-make-target $< $@ $(SQ_SRC2DST)
 
 
 export EXPLICITLY_REQUESTED =
@@ -199,20 +203,37 @@ $(MAKECMDGOALS): export EXPLICITLY_REQUESTED = yes
 
 # be extra nice and let the user specify a source as if it were a goal
 
-REVERSI := $(filter $(SRC),$(MAKECMDGOALS))
+SRC_GOALS := $(filter $(SRCS),$(MAKECMDGOALS))
 
-ifneq ($(REVERSI),)
+ifeq ($(SRC_GOALS),)
+
+# normal-looking (ie, non-cashquoted) filenames don't need special treament,
+# and make is presumably more efficient at tracking them
+
+$(DST_PAT): $(SRC_PAT)
+	$(SRC2DST)
+
+
+# but, pass cashquoted filenames to helper script
+
+$(CASHQUOTED_SRC): ;
+
+$(CASHQUOTED_DST): $(DST_PAT): $(SRC_PAT)
+	@xrun-make-target $< $@ $(SQ_SRC2DST)
+
+else
 
 MAKEFLAGS += --no-print-directory
 
-$(filter-out $$%,$(MAKECMDGOALS)): ;
+$(MAKECMDGOALS): ;
 
 $(MAKECMDGOALS): DWIM
 
 MAIN := $(firstword $(MAKEFILE_LIST))
 
-GOALS := $(REVERSI:%$(SRC_EXT)=%$(DST_EXT))
-GOALS += $(filter-out $(REVERSI),$(MAKECMDGOALS))
+GOALS := $(SRC_GOALS:$(SRC_PAT)=$(DST_PAT))
+GOALS += $(filter-out $(SRC_GOALS),$(MAKECMDGOALS))
+GOALS := $(sort $(GOALS))
 
 DWIM:
 	@$(MAKE) -f $(MAIN) $(GOALS:%="%")
