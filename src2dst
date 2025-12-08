@@ -11,9 +11,8 @@ usage () {
   cat <<'EOT'
 The following DEFS must be defined on command line or as env vars:
 
-  SRC_PAT='outxx-*.ext1'
-  SRC_EXT='.ext1'
-  DST_EXT='.ext2'
+  SRC=[[pfx1]%].ext1
+  DST=[[pfx2]%].ext2
   SRC2DST='converter $< > $@'
 
 Where $< and $@ are the make(1) variables for src and dest files.
@@ -21,7 +20,14 @@ Where $< and $@ are the make(1) variables for src and dest files.
 (Do not quote these, as appropriate shell quoting will be provided
 to make(1) by this script via the cashquote script.)
 
-One of SRC_PAT or SRC_EXT may be omitted and inferred from the other.
+Care must be taken to double any '$' chars in SRC2DST to preserve them
+for the shell.  Eg, if you want "$TMP", say "$$TMP".
+
+A 'SRC_INC' glob may also be defined to restrict SRC filenames:
+
+  SRC_INC=a-peculiar-*-pattern-*.ext1
+
+in which case SRC may be omitted and will be inferred as "%.ext1".
 
 SRC2DST may be omitted and inferred from one of FILTER{0,1,2}:
 
@@ -37,8 +43,8 @@ where the filter command takes 0, 1 or 2 arguments for input/output files.
 
 Example: Extract m4a audio from mp4 files, 4 at a time:
 
-  SRC2DST='ffmpeg -nostdin -loglevel warning -vn -sn -i $< -c:a copy $@' \
-  SRC_EXT=.mp4 DST_EXT=.m4a \
+  SRC2DST='ffmpeg -nostdin -v warning -vn -sn -i $< -c:a copy $@' \
+  SRC=.mp4 DST=.m4a \
   src2dst -j4
 
 EOT
@@ -48,12 +54,12 @@ EOT
 
 case $1 in
   --help) usage 2;;
-  "") [[ $DST_EXT ]] || usage ;;
+  "") [[ $DST ]] || usage ;;
 esac
 
 while [[ $1 = *=* ]]; do
   case ${1%%=*} in
-    SRC_PAT | SRC_EXT | DST_EXT | SRC2DST | FILTER[012] ) defs+=("$1"); shift;;
+    SRC_INC | SRC | DST | SRC2DST | FILTER[012] ) defs+=("$1"); shift;;
     *) break;;
   esac
 done

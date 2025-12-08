@@ -2,12 +2,15 @@
 
 # should define:
 #
-#   SRC_INC = outxx-*.ext1
-#   SRC_EXT = .ext1
-#   DST_EXT = .ext2
+#   SRC     = [[pfx1]%].ext1
+#   DST     = [[pfx2]%].ext2
 #   SRC2DST = converter $< > $@
 #
-# SRC_INC or SRC_EXT may be omitted and will be inferred from the other
+# may also define a SRC_INC glob to restrict SRC filenames:
+#
+#   SRC_INC = a-peculiar-*-pattern-*.ext1
+#
+# in which case SRC may be omitted and will be inferred as %.ext1
 #
 # SRC2DST may be omitted and inferred from one of FILTER{0,1,2}:
 #
@@ -23,14 +26,14 @@ Usage Error:
 *** 
 endef
 
-ifeq ($(SRC_EXT),)
+ifeq ($(SRC),)
 ifeq ($(SRC_INC),)
-  $(error $(UE)Must set SRC_EXT=.ext1 or SRC_INC='*.ext1' )
+  $(error $(UE)Must set SRC=[[pfx1]%].ext1 or SRC_INC='*.ext1' )
 endif
 endif
 
-ifeq ($(DST_EXT),)
-  $(error $(UE)Must set DST_EXT=.ext2 )
+ifeq ($(DST),)
+  $(error $(UE)Must set DST=[[pfx2]%].ext2 )
 endif
 
 define EMSG
@@ -66,24 +69,23 @@ else
 endif
 endif
 
+# .ext -> %.ext
+ext-to-pat = $(if $(findstring %,$1),$1,%$1)
 
-# infer SRC_INC or SRC_EXT from the other if missing
+# infer SRC_PAT from SRC or SRC_INC;
+# infer SRC_INC from SRC_PAT if not provided
 
-ifeq ($(SRC_EXT),)
-SRC_EXT := $(suffix $(SRC_INC))
+ifeq ($(SRC),)
+SRC_PAT := %$(suffix $(SRC_INC))
 else ifeq ($(SRC_INC),)
-SRC_INC := *$(SRC_EXT)
+SRC_PAT := $(call ext-to-pat,$(SRC))
+SRC_INC := $(subst %,*,$(SRC_PAT))
 endif
 
-ifeq ($(DST_EXT),$(SRC_EXT))
-  $(error $(UE)DST_EXT must be different from SRC_EXT )
-endif
+DST_PAT := $(call ext-to-pat,$(DST))
 
-ifeq ($(SRC_PAT),)
-SRC_PAT := %$(SRC_EXT)
-endif
-ifeq ($(DST_PAT),)
-DST_PAT := %$(DST_EXT)
+ifeq ($(DST_PAT),$(SRC_PAT))
+  $(error $(UE)DST must be different from SRC )
 endif
 
 ifeq  ($(filter clean,$(MAKECMDGOALS)),clean)
@@ -93,10 +95,11 @@ endif
 endif
 
 
-# SHELL = /bin/bash
 
 # HACK: ensure recipe text is preserved verbatim
 # https://savannah.gnu.org/bugs/index.php?67750
+
+#SHELL      = /bin/bash
 
  SHELL      = /usr/bin/env
 .SHELLFLAGS = /bin/bash -c
@@ -106,17 +109,19 @@ endif
 .DELETE_ON_ERROR:
 
 
-# list src & dst files; define default 'all' target and pattern rule/recipe
+# list src & dst files explicitly, cashquoting whitespace, etc.;
 
 SRCS := $(shell cashquote -e $(SRC_INC))
 
-# if .ext -> .new.ext,
-# want to avoid .new.ext -> .new.new.ext
-# or, %.ext -> new.%.ext -> new.new.%.ext
+# but avoid dst files being treated as srcs on successive runs, eg:
+
+#       .ext -> .new.ext  -> .new.new.ext
+#      %.ext -> new.%.ext -> new.new.%.ext
 
 # but note that the other way around is not a problem:
 #     .old.ext -> .ext
-# unless .old.old.ext files exit  :-x
+# unless .old.old.ext files exit, which we will not take care to handle.
+# (it's avoidable, and it won't expand endlessly, in any case.)
 
 ifneq ($(filter $(SRC_PAT),$(DST_PAT)),)
 SRCS := $(filter-out $(DST_PAT),$(SRCS))
@@ -161,7 +166,7 @@ clean:
 #      as command line goals.  You can either make all targets (the default),
 #      or else cashquote the names on the cmdline, eg:
 #
-#          SRC_EXT=.src DST_EXT=.dst SRC2DST='...' \
+#          SRC=.src DST=.dst SRC2DST='...' \
 #          src2dst.mk $(cashquote "awkward file name"*.src)
 #
 #      (Works for .dst target names or .src sources via DWIM logic.)
