@@ -71,6 +71,9 @@ endif
 
 # .ext -> %.ext
 ext-to-pat = $(if $(findstring %,$1),$1,%$1)
+shellquote = '$(subst ','\'',$1)'
+pat-quote  = $(shell cashquote -% -- $(call shellquote,$1))
+safe-repat = $(call pat-quote,$(call ext-to-pat,$1))
 
 # infer SRC_PAT from SRC or SRC_INC;
 # infer SRC_INC from SRC_PAT if not provided
@@ -78,11 +81,13 @@ ext-to-pat = $(if $(findstring %,$1),$1,%$1)
 ifeq ($(SRC),)
 SRC_PAT := %$(suffix $(SRC_INC))
 else ifeq ($(SRC_INC),)
-SRC_PAT := $(call ext-to-pat,$(SRC))
+SRC_PAT := $(call safe-repat,$(SRC))
 SRC_INC := $(subst %,*,$(SRC_PAT))
 endif
 
-DST_PAT := $(call ext-to-pat,$(DST))
+DST_PAT := $(call safe-repat,$(DST))
+$(info SRC_PAT = $(SRC_PAT))
+$(info DST_PAT = $(DST_PAT))
 
 ifeq ($(DST_PAT),$(SRC_PAT))
   $(error $(UE)DST must be different from SRC )
@@ -182,8 +187,6 @@ export WANT_ECHO = yes
 else
 export WANT_ECHO =
 endif
-
-shellquote = '$(subst ','\'',$1)'
 
 SQ_SRC2DST = $(call shellquote,$(SRC2DST))
 
