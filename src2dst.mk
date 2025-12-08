@@ -86,8 +86,6 @@ SRC_INC := $(subst %,*,$(SRC_PAT))
 endif
 
 DST_PAT := $(call safe-repat,$(DST))
-$(info SRC_PAT = $(SRC_PAT))
-$(info DST_PAT = $(DST_PAT))
 
 ifeq ($(DST_PAT),$(SRC_PAT))
   $(error $(UE)DST must be different from SRC )
