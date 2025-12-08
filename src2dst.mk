@@ -2,12 +2,12 @@
 
 # should define:
 #
-#   SRC_PAT = outxx-*.ext1
+#   SRC_INC = outxx-*.ext1
 #   SRC_EXT = .ext1
 #   DST_EXT = .ext2
 #   SRC2DST = converter $< > $@
 #
-# SRC_PAT or SRC_EXT may be omitted and will be inferred from the other
+# SRC_INC or SRC_EXT may be omitted and will be inferred from the other
 #
 # SRC2DST may be omitted and inferred from one of FILTER{0,1,2}:
 #
@@ -24,8 +24,8 @@ Usage Error:
 endef
 
 ifeq ($(SRC_EXT),)
-ifeq ($(SRC_PAT),)
-  $(error $(UE)Must set SRC_EXT=.ext1 or SRC_PAT='*.ext1' )
+ifeq ($(SRC_INC),)
+  $(error $(UE)Must set SRC_EXT=.ext1 or SRC_INC='*.ext1' )
 endif
 endif
 
@@ -67,18 +67,24 @@ endif
 endif
 
 
-# infer SRC_PAT or SRC_EXT from the other if missing
+# infer SRC_INC or SRC_EXT from the other if missing
 
 ifeq ($(SRC_EXT),)
-SRC_EXT := $(suffix $(SRC_PAT))
-else ifeq ($(SRC_PAT),)
-SRC_PAT := *$(SRC_EXT)
+SRC_EXT := $(suffix $(SRC_INC))
+else ifeq ($(SRC_INC),)
+SRC_INC := *$(SRC_EXT)
 endif
 
 ifeq ($(DST_EXT),$(SRC_EXT))
   $(error $(UE)DST_EXT must be different from SRC_EXT )
 endif
 
+ifeq ($(SRC_PAT),)
+SRC_PAT := %$(SRC_EXT)
+endif
+ifeq ($(DST_PAT),)
+DST_PAT := %$(DST_EXT)
+endif
 
 ifeq  ($(filter clean,$(MAKECMDGOALS)),clean)
 ifneq (1,$(words $(MAKECMDGOALS)))
@@ -102,20 +108,21 @@ endif
 
 # list src & dst files; define default 'all' target and pattern rule/recipe
 
-SRC := $(shell cashquote -e $(SRC_PAT))
+SRC := $(shell cashquote -e $(SRC_INC))
 
 # if .ext -> .new.ext,
 # want to avoid .new.ext -> .new.new.ext
+# or, %.ext -> new.%.ext -> new.new.%.ext
 
 # but note that the other way around is not a problem:
 #     .old.ext -> .ext
 # unless .old.old.ext files exit  :-x
 
-ifneq ($(filter %$(SRC_EXT),$(DST_EXT)),)
-SRC := $(filter-out %$(DST_EXT),$(SRC))
+ifneq ($(filter $(SRC_PAT),$(DST_PAT)),)
+SRC := $(filter-out $(DST_PAT),$(SRC))
 endif
 
-DST := $(SRC:$(SRC_EXT)=$(DST_EXT))
+DST := $(SRC:$(SRC_PAT)=$(DST_PAT))
 
 all: $(DST)
 
