@@ -13,8 +13,10 @@ my $ascii_esc = qr/[^\/\w.,~+-]/;
 sub cashquote {
   return $_ unless /$needs_esc/ || /^~/ || /^$/;
   s/($needs_esc)/sprintf("\\%03o", ord($1))/ge;
-  # put final ' early so .ext still looks normal to make
-  s/^(.*\\...)/\$'$1'/ || s/^/\$''/;
+  # quote as little as possible so prefix and .ext look normal to make
+  s/^(~.*\\...)/\$'$1'/
+  || ( s/(\\...)/\$'$1/ && s/^(.*\\...)/$1'/ )
+  || s/^/\$''/;
   $_;
 }
 

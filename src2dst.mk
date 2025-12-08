@@ -182,8 +182,11 @@ SQ_SRC2DST = $(call shellquote,$(SRC2DST))
 %$(DST_EXT): %$(SRC_EXT)
 	$(SRC2DST)
 
-CASHQUOTED_SRC := $(filter $$%,$(SRC))
-CASHQUOTED_DST := $(filter $$%,$(DST))
+only-cashquoted = $(foreach F,$1,$(if $(findstring $$,$F),$F))
+non-cashquoted  = $(foreach F,$1,$(if $(findstring $$,$F),,$F))
+
+CASHQUOTED_SRC := $(call only-cashquoted,$(SRC))
+CASHQUOTED_DST := $(call only-cashquoted,$(DST))
 
 .PHONY: $(CASHQUOTED_SRC) $(CASHQUOTED_DST)
 
@@ -205,7 +208,7 @@ ifneq ($(REVERSI),)
 
 MAKEFLAGS += --no-print-directory
 
-$(filter-out $$%,$(MAKECMDGOALS)): ;
+$(call non-cashquoted,$(MAKECMDGOALS)): ;
 
 $(MAKECMDGOALS): DWIM
 
