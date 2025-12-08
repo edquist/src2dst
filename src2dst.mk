@@ -198,9 +198,9 @@ $(MAKECMDGOALS): export EXPLICITLY_REQUESTED = yes
 
 # be extra nice and let the user specify a source as if it were a goal
 
-REVERSI := $(filter $(SRC),$(MAKECMDGOALS))
+SRC_GOALS := $(filter $(SRC),$(MAKECMDGOALS))
 
-ifeq ($(REVERSI),)
+ifeq ($(SRC_GOALS),)
 
 # normal-looking (ie, non-cashquoted) filenames don't need special treament,
 # and make is presumably more efficient at tracking them
@@ -226,8 +226,8 @@ $(MAKECMDGOALS): DWIM
 
 MAIN := $(firstword $(MAKEFILE_LIST))
 
-GOALS := $(REVERSI:$(SRC_PAT)=$(DST_PAT))
-GOALS += $(filter-out $(REVERSI),$(MAKECMDGOALS))
+GOALS := $(SRC_GOALS:$(SRC_PAT)=$(DST_PAT))
+GOALS += $(filter-out $(SRC_GOALS),$(MAKECMDGOALS))
 GOALS := $(sort $(GOALS))
 
 DWIM:
